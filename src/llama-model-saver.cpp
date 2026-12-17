@@ -448,6 +448,9 @@ void llama_model_saver::add_kv_from_model() {
     add_kv(LLM_KV_KDA_SAFE_GATE,                     hparams.kda_safe_gate);
     add_kv(LLM_KV_KDA_GATE_LOWER_BOUND,              hparams.kda_gate_lower_bound);
 
+    add_kv(LLM_KV_GDP_HOUSEHOLDER_COUNT,             hparams.gdp_n_householder);
+    add_kv(LLM_KV_GDP_DECAY_LOWER_BOUND,             hparams.gdp_decay_lower_bound);
+
     add_kv(LLM_KV_WKV_HEAD_SIZE,                     hparams.wkv_head_size);
 
     add_kv(LLM_KV_TOKENIZER_MODEL,                   vocab.get_tokenizer_model());
@@ -509,6 +512,10 @@ void llama_model_saver::add_kv_from_model() {
     add_kv(LLM_KV_ATTN_RES_BLOCK_SIZE,               hparams.attn_res_block_size);
     add_kv(LLM_KV_ACTIVATION_SITU_BETA,              hparams.situ_beta);
     add_kv(LLM_KV_ACTIVATION_SITU_LINEAR_BETA,       hparams.situ_linear_beta);
+    add_kv(LLM_KV_ACTIVATION_RELU_SQR_CLAMP,         hparams.relu_sqr_clamp);
+    add_kv(LLM_KV_WIDE_RESIDUAL_STREAM_COUNT,        hparams.wide_res_n_streams);
+    add_kv(LLM_KV_WIDE_RESIDUAL_MAX_FORGET,          hparams.wide_res_max_forget);
+    add_kv(LLM_KV_EXPERT_BIAS_IN_LOGITS,             hparams.expert_bias_in_logits);
 
     // deprecated
     // add_kv(LLM_KV_TOKENIZER_PREFIX_ID,               ???);

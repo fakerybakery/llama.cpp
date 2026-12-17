@@ -233,6 +233,8 @@ static llama_model * llama_model_mapping(llm_arch arch, const llama_model_params
             return new llama_model_mistral4(params);
         case LLM_ARCH_MISTRAL_LARGE4:
             return new llama_model_mistral_large4(params);
+        case LLM_ARCH_MISTRAL5:
+            return new llama_model_mistral5(params);
         case LLM_ARCH_CHATGLM:
             return new llama_model_chatglm(params);
         case LLM_ARCH_GLM4:
@@ -1272,6 +1274,8 @@ const char * llm_type_name(llm_type type) {
         case LLM_TYPE_685B_A37B:     return "685B.A37B";
         case LLM_TYPE_744B_A40B:     return "744B.A40B";
         case LLM_TYPE_2_8T_A50B:     return "2.8T.A50B";
+        case LLM_TYPE_95B_A7B:       return "95B.A7B";
+        case LLM_TYPE_422B_A24B:     return "422B.A24B";
         case LLM_TYPE_320B_A18B:     return "320B.A18B";
         case LLM_TYPE_E2B:           return "E2B";
         case LLM_TYPE_E4B:           return "E4B";
@@ -3495,10 +3499,10 @@ llama_memory_i * llama_model::create_memory(const llama_memory_params & params, 
                     // only the sparse-attention architectures use llama_memory_hybrid_idx
                     // a null filter_idx means the GGUF has no indexer tensors
                     llama_memory_hybrid::layer_filter_cb filter_idx  = nullptr;
-                    const bool needs_mem_idx = (arch == LLM_ARCH_QWEN4EXP || arch == LLM_ARCH_KIMI_K31);
-                    if (arch == LLM_ARCH_KIMI_K31) {
-                        // DSA layers keep a K-only MLA cache plus a per-token indexer key cache,
-                        // the KDA layers stay recurrent
+                    const bool needs_mem_idx = (arch == LLM_ARCH_QWEN4EXP || arch == LLM_ARCH_KIMI_K31 || arch == LLM_ARCH_MISTRAL5);
+                    if (arch == LLM_ARCH_KIMI_K31 || arch == LLM_ARCH_MISTRAL5) {
+                        // DSA layers keep an attention cache plus a per-token indexer key cache,
+                        // the linear-attention layers stay recurrent
                         filter_attn = [&](uint32_t il) {
                             return il < hparams.n_layer() && !hparams.is_recr(il);
                         };
@@ -3895,6 +3899,7 @@ llama_rope_type llama_model_rope_type(const llama_model * model) {
         case LLM_ARCH_KIMI_LINEAR:
         case LLM_ARCH_KIMI_K3:
         case LLM_ARCH_KIMI_K31:
+        case LLM_ARCH_MISTRAL5:
         case LLM_ARCH_RAON1_MINI:
         case LLM_ARCH_GLM5_NEXT:
         case LLM_ARCH_STARCODER:

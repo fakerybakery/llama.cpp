@@ -158,6 +158,8 @@ enum llm_type {
     LLM_TYPE_685B_A37B, // DeepSeek V3.2
     LLM_TYPE_744B_A40B, // GLM-5
     LLM_TYPE_2_8T_A50B, // Kimi-K3
+    LLM_TYPE_95B_A7B,   // Mistral 5 Nano
+    LLM_TYPE_422B_A24B, // Mistral 5 Flash
     LLM_TYPE_320B_A18B, // GLM-5.3-Flash
     LLM_TYPE_E2B,
     LLM_TYPE_E4B,
@@ -580,6 +582,16 @@ struct llama_layer {
     struct ggml_tensor * ffn_routed_up   = nullptr; // latent MoE: n_expert_latent -> n_embd
     struct ggml_tensor * ffn_routed_norm = nullptr;
 
+    // mistral5: wide residual connections & shortcut MoE
+    struct ggml_tensor * attn_wide_res_read         = nullptr;
+    struct ggml_tensor * attn_wide_res_write        = nullptr;
+    struct ggml_tensor * attn_wide_res_retention    = nullptr;
+    struct ggml_tensor * ffn_wide_res_read          = nullptr;
+    struct ggml_tensor * ffn_wide_res_write         = nullptr;
+    struct ggml_tensor * ffn_wide_res_retention     = nullptr;
+    struct ggml_tensor * ffn_shortcut_norm          = nullptr;
+    struct ggml_tensor * ffn_shortcut_wide_res_read = nullptr;
+
     // DSA (deepseek sparse attention)
     struct ggml_tensor * indexer_k_norm   = nullptr;
     struct ggml_tensor * indexer_k_norm_b = nullptr;
@@ -856,6 +868,7 @@ struct llama_model {
     struct ggml_tensor * output_norm     = nullptr;
     struct ggml_tensor * output_res_score = nullptr; // kimi-k3: final cross-layer residual mix
     struct ggml_tensor * output_res_query = nullptr; // inkling2: query of the final attention-residual mix
+    struct ggml_tensor * wide_res_readout = nullptr; // mistral5: final wide-residual read logits
     struct ggml_tensor * output_norm_b   = nullptr;
     struct ggml_tensor * output          = nullptr;
     struct ggml_tensor * output_b        = nullptr;

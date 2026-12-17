@@ -233,6 +233,14 @@ uint32_t llama_hparams::n_embd_r() const {
         return 3 * (ssm_d_conv > 0 ? ssm_d_conv - 1 : 3) * d_inner;
     }
 
+    if (gdp_n_householder != 0) {
+        // for Mistral 5 GDP layers: concatenated [Q (H*D_k), K (H*P*D_k), V (H*P*D_v)] conv state
+        const uint32_t q_dim = ssm_n_group * ssm_d_state;
+        const uint32_t k_dim = ssm_n_group * gdp_n_householder * ssm_d_state;
+        const uint32_t v_dim = ssm_d_inner * gdp_n_householder;
+        return (ssm_d_conv > 0 ? ssm_d_conv - 1 : 0) * (q_dim + k_dim + v_dim);
+    }
+
     // TODO: maybe support other convolution strides than 1
     // NOTE: since the first column of the conv_state is shifted out each time, it's not actually needed
     // Corresponds to Mamba's conv_states size
@@ -266,6 +274,12 @@ uint32_t llama_hparams::n_embd_s() const {
         // Full recurrent state: head_dim * head_dim * n_head
         // tensor shape for linear attention: [head_dim, head_dim, n_head]
         return n_embd_head_la * n_embd_head_la * n_head();  // 128 * 128 * 64 = 1048576
+    }
+
+    if (gdp_n_householder != 0) {
+        // for Mistral 5 GDP layers: V is zero-padded from v_head_dim (64) to qk_head_dim (128)
+        // so ggml_gated_delta_net_ext holds state [D_k, D_k, H_v]
+        return ssm_d_state * ssm_d_state * ssm_dt_rank;
     }
 
     // corresponds to Mamba's ssm_states size

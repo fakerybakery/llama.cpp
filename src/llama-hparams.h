@@ -235,6 +235,14 @@ struct llama_hparams {
     float    situ_beta            = 1.0f;
     float    situ_linear_beta     = 0.0f;   // 0 = no linear-beta transform on the up branch
 
+    // mistral5 (NemoChonk): GDP, wide residual streams, clamped ReLU^2, router bias space
+    uint32_t gdp_n_householder     = 0;         // number of Householder steps per token (0 = not GDP)
+    float    gdp_decay_lower_bound = -INFINITY; // clamp lower bound on GDP log-decay (-INFINITY = unclamped)
+    uint32_t wide_res_n_streams    = 0;         // number of parallel wide-residual streams (0 = standard residual)
+    float    wide_res_max_forget   = 0.1f;      // max forget factor in wide-residual retention gate
+    float    relu_sqr_clamp        = 0.0f;      // >0: c*tanh(x/c) clamp before relu(x)^2
+    bool     expert_bias_in_logits = false;     // true: router bias added to logits before sigmoid; false: added to sigmoid scores
+
     // hrm-text (looped H/L stacks)
     uint32_t n_hrm_layers_per_stack = 0;
     uint32_t n_hrm_h_cycles = 0;

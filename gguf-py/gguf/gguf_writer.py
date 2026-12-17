@@ -1356,11 +1356,23 @@ class GGUFWriter:
     def add_expert_latent_length(self, value: int) -> None:
         self.add_uint32(Keys.LLM.EXPERT_LATENT_LENGTH.format(arch=self.arch), value)
 
+    def add_expert_bias_in_logits(self, value: bool) -> None:
+        self.add_bool(Keys.LLM.EXPERT_BIAS_IN_LOGITS.format(arch=self.arch), value)
+
     def add_activation_situ_beta(self, value: float) -> None:
         self.add_float32(Keys.Activation.SITU_BETA.format(arch=self.arch), value)
 
     def add_activation_situ_linear_beta(self, value: float) -> None:
         self.add_float32(Keys.Activation.SITU_LINEAR_BETA.format(arch=self.arch), value)
+
+    def add_activation_relu_sqr_clamp(self, value: float) -> None:
+        self.add_float32(Keys.Activation.RELU_SQR_CLAMP.format(arch=self.arch), value)
+
+    def add_wide_residual_stream_count(self, value: int) -> None:
+        self.add_uint32(Keys.WideResidual.STREAM_COUNT.format(arch=self.arch), value)
+
+    def add_wide_residual_max_forget(self, value: float) -> None:
+        self.add_float32(Keys.WideResidual.MAX_FORGET.format(arch=self.arch), value)
 
     def add_attn_res_block_size(self, value: int) -> None:
         self.add_uint32(Keys.AttnRes.BLOCK_SIZE.format(arch=self.arch), value)
@@ -1373,6 +1385,12 @@ class GGUFWriter:
 
     def add_kda_gate_lower_bound(self, value: float) -> None:
         self.add_float32(Keys.KDA.GATE_LOWER_BOUND.format(arch=self.arch), value)
+
+    def add_gdp_householder_count(self, value: int) -> None:
+        self.add_uint32(Keys.GDP.HOUSEHOLDER_COUNT.format(arch=self.arch), value)
+
+    def add_gdp_decay_lower_bound(self, value: float) -> None:
+        self.add_float32(Keys.GDP.DECAY_LOWER_BOUND.format(arch=self.arch), value)
 
     def add_lilicorr_hidden_size(self, value: int) -> None:
         self.add_uint32(Keys.LiliCorr.HIDDEN_SIZE, value)

@@ -2324,6 +2324,12 @@ ggml_tensor * llm_graph_context::build_ffn(
             } break;
         case LLM_FFN_RELU_SQR:
             {
+                if (hparams.relu_sqr_clamp > 0.0f) {
+                    const float c = hparams.relu_sqr_clamp;
+                    cur = ggml_scale(ctx0, ggml_tanh(ctx0, ggml_scale(ctx0, cur, 1.0f / c)), c);
+                    cb(cur, "ffn_relu_sqr_clamped", il);
+                }
+
                 cur = ggml_relu(ctx0, cur);
                 cb(cur, "ffn_relu", il);
 
@@ -2750,6 +2756,10 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
                     // TODO: add support for gated squared relu
                     GGML_ABORT("fatal error: gated squared relu not implemented");
                 } else {
+                    if (hparams.relu_sqr_clamp > 0.0f) {
+                        const float c = hparams.relu_sqr_clamp;
+                        cur = ggml_scale(ctx0, ggml_tanh(ctx0, ggml_scale(ctx0, cur, 1.0f / c)), c);
+                    }
                     cur = ggml_relu(ctx0, cur);
                     cur = ggml_sqr(ctx0, cur);
                     cb(cur, "ffn_moe_relu_sqr", il);

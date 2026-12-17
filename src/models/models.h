@@ -3494,6 +3494,41 @@ struct llama_model_kimi_k31 : public llama_model_base {
     std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
 };
 
+// Mistral 5 (NemoChonk): wide residual streams + hybrid GDP linear attention / Sparse MQA with DSA indexer +
+// Clamped ReLU^2 dense FFN / latent shortcut MoE
+struct llama_model_mistral5 : public llama_model_base {
+    llama_model_mistral5(const struct llama_model_params & params) : llama_model_base(params) {}
+    void load_arch_hparams(llama_model_loader & ml) override;
+    void load_arch_tensors(llama_model_loader & ml) override;
+    uint32_t graph_nodes_per_tensor() const override { return 64; }
+
+    struct graph : public llm_build_delta_net_base {
+        graph(const llm_graph_params & params);
+
+        ggml_tensor * wide_read(ggml_tensor * streams, ggml_tensor * read_logit,
+                                ggml_tensor * norm_w, int il);
+
+        ggml_tensor * wide_write(ggml_tensor * streams, ggml_tensor * update,
+                                 ggml_tensor * write_logit, ggml_tensor * retention_logit, int il);
+
+        ggml_tensor * build_clamped_relu2_ffn(ggml_tensor * cur, ggml_tensor * up_w,
+                                              ggml_tensor * down_w, int il);
+
+        ggml_tensor * build_gdp_layer(ggml_tensor * cur, const llama_layer & layer,
+                                      llm_graph_input_rs * inp_rs,
+                                      int64_t n_seq_tokens, int64_t n_seqs, int il);
+
+        ggml_tensor * build_dsa_mqa_layer(ggml_tensor * cur, const llama_layer & layer,
+                                          const llama_kv_cache_context * mctx_idx,
+                                          llm_graph_input_attn_kv * inp_attn, int il);
+
+        ggml_tensor * build_shortcut_moe(ggml_tensor * x_sc, ggml_tensor * x_ffn,
+                                         const llama_layer & layer, int il);
+    };
+
+    std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
+};
+
 struct llama_model_raon1_mini : public llama_model_base {
     llama_model_raon1_mini(const struct llama_model_params & params) : llama_model_base(params) {}
     void load_arch_hparams(llama_model_loader & ml) override;

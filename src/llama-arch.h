@@ -164,6 +164,7 @@ enum llm_arch {
     LLM_ARCH_MISTRAL3,
     LLM_ARCH_MISTRAL4,
     LLM_ARCH_MISTRAL_LARGE4,
+    LLM_ARCH_MISTRAL5,
     LLM_ARCH_PADDLEOCR,
     LLM_ARCH_MIMO2,
     LLM_ARCH_STEP35,
@@ -245,6 +246,10 @@ enum llm_kv {
     LLM_KV_ATTN_RES_BLOCK_SIZE,
     LLM_KV_ACTIVATION_SITU_BETA,
     LLM_KV_ACTIVATION_SITU_LINEAR_BETA,
+    LLM_KV_ACTIVATION_RELU_SQR_CLAMP,
+    LLM_KV_WIDE_RESIDUAL_STREAM_COUNT,
+    LLM_KV_WIDE_RESIDUAL_MAX_FORGET,
+    LLM_KV_EXPERT_BIAS_IN_LOGITS,
     LLM_KV_FEED_FORWARD_LENGTH,
     LLM_KV_EXPERT_FEED_FORWARD_LENGTH,
     LLM_KV_EXPERT_SHARED_FEED_FORWARD_LENGTH,
@@ -439,6 +444,9 @@ enum llm_kv {
     LLM_KV_KDA_HEAD_DIM,
     LLM_KV_KDA_SAFE_GATE,
     LLM_KV_KDA_GATE_LOWER_BOUND,
+
+    LLM_KV_GDP_HOUSEHOLDER_COUNT,
+    LLM_KV_GDP_DECAY_LOWER_BOUND,
 
     LLM_KV_WKV_HEAD_SIZE,
 
@@ -730,6 +738,15 @@ enum llm_tensor {
     LLM_TENSOR_FFN_ROUTED_DOWN,     // kimi-k3: latent MoE down
     LLM_TENSOR_FFN_ROUTED_UP,       // kimi-k3: latent MoE up
     LLM_TENSOR_FFN_ROUTED_NORM,     // kimi-k3: latent MoE norm
+    LLM_TENSOR_WIDE_RES_READOUT,           // mistral5: final wide-residual read logits
+    LLM_TENSOR_ATTN_WIDE_RES_READ,         // mistral5: pre-mixer wide-residual read logits
+    LLM_TENSOR_ATTN_WIDE_RES_WRITE,        // mistral5: post-mixer wide-residual write logits
+    LLM_TENSOR_ATTN_WIDE_RES_RETENTION,    // mistral5: post-mixer wide-residual retention logits
+    LLM_TENSOR_FFN_WIDE_RES_READ,          // mistral5: pre-FFN wide-residual read logits
+    LLM_TENSOR_FFN_WIDE_RES_WRITE,         // mistral5: post-FFN wide-residual write logits
+    LLM_TENSOR_FFN_WIDE_RES_RETENTION,     // mistral5: post-FFN wide-residual retention logits
+    LLM_TENSOR_FFN_SHORTCUT_NORM,          // mistral5: shortcut MoE pre-norm
+    LLM_TENSOR_FFN_SHORTCUT_WIDE_RES_READ, // mistral5: shortcut MoE wide-residual read logits
     LLM_TENSOR_VALUE_EMBD,          // limite: value embeddings
     LLM_TENSOR_ATTN_VE_GATE,        // limite: value embedding gate
     LLM_TENSOR_ATTN_XSA_ALPHA,      // limite: exclusive self attention

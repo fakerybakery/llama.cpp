@@ -166,6 +166,7 @@ static const std::map<llm_arch, const char *> LLM_ARCH_NAMES = {
     { LLM_ARCH_DFLASH,           "dflash"           },
     { LLM_ARCH_MISTRAL4,         "mistral4"         },
     { LLM_ARCH_MISTRAL_LARGE4,   "mistral-large4"   },
+    { LLM_ARCH_MISTRAL5,         "mistral5"         },
     { LLM_ARCH_PADDLEOCR,        "paddleocr"        },
     { LLM_ARCH_MIMO2,            "mimo2"            },
     { LLM_ARCH_STEP35,           "step35"           },
@@ -241,6 +242,10 @@ static const std::map<llm_kv, const char *> LLM_KV_NAMES = {
     { LLM_KV_ATTN_RES_BLOCK_SIZE,               "%s.attn_res.block_size"               },
     { LLM_KV_ACTIVATION_SITU_BETA,              "%s.activation.situ_beta"              },
     { LLM_KV_ACTIVATION_SITU_LINEAR_BETA,       "%s.activation.situ_linear_beta"       },
+    { LLM_KV_ACTIVATION_RELU_SQR_CLAMP,         "%s.activation.relu_sqr_clamp"         },
+    { LLM_KV_WIDE_RESIDUAL_STREAM_COUNT,        "%s.wide_residual.stream_count"        },
+    { LLM_KV_WIDE_RESIDUAL_MAX_FORGET,          "%s.wide_residual.max_forget"          },
+    { LLM_KV_EXPERT_BIAS_IN_LOGITS,             "%s.expert_bias_in_logits"             },
     { LLM_KV_FEED_FORWARD_LENGTH,               "%s.feed_forward_length"               },
     { LLM_KV_EXPERT_FEED_FORWARD_LENGTH,        "%s.expert_feed_forward_length"        },
     { LLM_KV_EXPERT_SHARED_FEED_FORWARD_LENGTH, "%s.expert_shared_feed_forward_length" },
@@ -435,6 +440,9 @@ static const std::map<llm_kv, const char *> LLM_KV_NAMES = {
     { LLM_KV_KDA_HEAD_DIM,         "%s.kda.head_dim"         },
     { LLM_KV_KDA_SAFE_GATE,        "%s.kda.safe_gate"        },
     { LLM_KV_KDA_GATE_LOWER_BOUND, "%s.kda.gate_lower_bound" },
+
+    { LLM_KV_GDP_HOUSEHOLDER_COUNT, "%s.gdp.householder_count" },
+    { LLM_KV_GDP_DECAY_LOWER_BOUND, "%s.gdp.decay_lower_bound" },
 
     { LLM_KV_WKV_HEAD_SIZE, "%s.wkv.head_size" },
 
@@ -724,6 +732,15 @@ static const std::map<llm_tensor, const char *> LLM_TENSOR_NAMES = {
     { LLM_TENSOR_FFN_ROUTED_DOWN,                        "blk.%d.ffn_routed_down" },
     { LLM_TENSOR_FFN_ROUTED_UP,                          "blk.%d.ffn_routed_up" },
     { LLM_TENSOR_FFN_ROUTED_NORM,                        "blk.%d.ffn_routed_norm" },
+    { LLM_TENSOR_WIDE_RES_READOUT,                       "wide_res_readout" },
+    { LLM_TENSOR_ATTN_WIDE_RES_READ,                     "blk.%d.attn_wide_res_read" },
+    { LLM_TENSOR_ATTN_WIDE_RES_WRITE,                    "blk.%d.attn_wide_res_write" },
+    { LLM_TENSOR_ATTN_WIDE_RES_RETENTION,                "blk.%d.attn_wide_res_retention" },
+    { LLM_TENSOR_FFN_WIDE_RES_READ,                      "blk.%d.ffn_wide_res_read" },
+    { LLM_TENSOR_FFN_WIDE_RES_WRITE,                     "blk.%d.ffn_wide_res_write" },
+    { LLM_TENSOR_FFN_WIDE_RES_RETENTION,                 "blk.%d.ffn_wide_res_retention" },
+    { LLM_TENSOR_FFN_SHORTCUT_NORM,                      "blk.%d.ffn_shortcut_norm" },
+    { LLM_TENSOR_FFN_SHORTCUT_WIDE_RES_READ,             "blk.%d.ffn_shortcut_wide_res_read" },
     { LLM_TENSOR_VALUE_EMBD,                             "value_embd" },
     { LLM_TENSOR_ATTN_VE_GATE,                           "blk.%d.attn_ve_gate" },
     { LLM_TENSOR_ATTN_XSA_ALPHA,                         "blk.%d.attn_xsa_alpha" },
@@ -1172,6 +1189,15 @@ static const std::map<llm_tensor, llm_tensor_info> LLM_TENSOR_INFOS = {
     {LLM_TENSOR_FFN_ROUTED_DOWN,            {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
     {LLM_TENSOR_FFN_ROUTED_UP,              {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
     {LLM_TENSOR_FFN_ROUTED_NORM,            {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+    {LLM_TENSOR_WIDE_RES_READOUT,           {LLM_TENSOR_LAYER_OUTPUT,    GGML_OP_MUL}},
+    {LLM_TENSOR_ATTN_WIDE_RES_READ,         {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+    {LLM_TENSOR_ATTN_WIDE_RES_WRITE,        {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+    {LLM_TENSOR_ATTN_WIDE_RES_RETENTION,    {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+    {LLM_TENSOR_FFN_WIDE_RES_READ,          {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+    {LLM_TENSOR_FFN_WIDE_RES_WRITE,         {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+    {LLM_TENSOR_FFN_WIDE_RES_RETENTION,     {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+    {LLM_TENSOR_FFN_SHORTCUT_NORM,          {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+    {LLM_TENSOR_FFN_SHORTCUT_WIDE_RES_READ, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
     {LLM_TENSOR_VALUE_EMBD,                 {LLM_TENSOR_LAYER_INPUT,     GGML_OP_GET_ROWS}},
     {LLM_TENSOR_ATTN_VE_GATE,               {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
     {LLM_TENSOR_ATTN_XSA_ALPHA,             {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
@@ -1520,6 +1546,7 @@ bool llm_arch_is_hybrid(const llm_arch & arch) {
         case LLM_ARCH_BAILINGMOE3:
         case LLM_ARCH_KIMI_K3:
         case LLM_ARCH_KIMI_K31:
+        case LLM_ARCH_MISTRAL5:
         case LLM_ARCH_RAON1_MINI:
         case LLM_ARCH_GLM5_NEXT:
         case LLM_ARCH_QWEN35:
@@ -1634,6 +1661,7 @@ bool llm_arch_supports_sm_tensor(const llm_arch & arch) {
         case LLM_ARCH_MINIMAX_M3:
         case LLM_ARCH_MISTRAL4:
         case LLM_ARCH_MISTRAL_LARGE4:
+        case LLM_ARCH_MISTRAL5:
         case LLM_ARCH_MELLUM: // [TAG_MOE_AMAX_SCALE]
         case LLM_ARCH_FLINT:  // [TAG_MOE_AMAX_SCALE]
         case LLM_ARCH_LAGUNA: // [TAG_MOE_AMAX_SCALE]

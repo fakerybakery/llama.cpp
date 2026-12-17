@@ -383,6 +383,14 @@ static bool tensor_allows_quantization(const llama_model_quantize_params * param
         quantize &= name.find("indexer.proj")     == std::string::npos;
     }
 
+    // mistral5: keep indexer projections, wide-residual gates, and GDP scalar gate projections unquantized
+    if (arch == LLM_ARCH_MISTRAL5) {
+        quantize &= name.find("indexer.")         == std::string::npos;
+        quantize &= name.find("wide_res")         == std::string::npos;
+        quantize &= name.find("ssm_alpha.weight") == std::string::npos;
+        quantize &= name.find("ssm_beta.weight")  == std::string::npos;
+    }
+
     // glm5-next
     if (arch == LLM_ARCH_GLM5_NEXT) {
         quantize &= name.find("hc_")                     == std::string::npos;
@@ -584,6 +592,11 @@ static ggml_type llama_tensor_get_type_impl(quantize_state_impl & qs, ggml_type 
     // TODO: nemotron 3 super shares ffn_latent and afmoe, bailingmoe3, dots3note, hy-v4, kimi-k3 and laguna share attn_gate.
     //       Widening the guard is likely a win there too, but it changes their files, so it wants a perplexity comparison per architecture first.
     if (arch == LLM_ARCH_MUSE_SPARK && (category == TENSOR_CATEGORY_FFN_LATENT || category == TENSOR_CATEGORY_ATTENTION_GATE)) {
+        if (ggml_is_quantized(new_type) && bits_per_weight(new_type) < bits_per_weight(GGML_TYPE_Q8_0)) { new_type = GGML_TYPE_Q8_0; }
+    }
+
+    // mistral5: keep latent MoE down/up projections at >= Q8_0
+    if (arch == LLM_ARCH_MISTRAL5 && (name.find("ffn_routed_down.weight") != std::string::npos || name.find("ffn_routed_up.weight") != std::string::npos)) {
         if (ggml_is_quantized(new_type) && bits_per_weight(new_type) < bits_per_weight(GGML_TYPE_Q8_0)) { new_type = GGML_TYPE_Q8_0; }
     }
 
